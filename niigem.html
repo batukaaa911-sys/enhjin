@@ -1,0 +1,224 @@
+﻿
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Нийгмийн ухааны тест</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    padding: 20px;
+}
+.container {
+    max-width: 750px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px #aaa;
+}
+h1 {
+    text-align: center;
+    color: #263c65;
+}
+.question {
+    background: #f5f7fa;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 10px;
+}
+.option {
+    display: block;
+    padding: 10px;
+    margin: 7px 0;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    cursor: pointer;
+}
+.option:hover {
+    background: #e5edff;
+}
+.correct {
+    background: #a5efb2 !important;
+    border: 2px solid green;
+}
+.wrong {
+    background: #ffaaaa !important;
+    border: 2px solid red;
+}
+button {
+    background: #263c65;
+    color: white;
+    border: none;
+    padding: 13px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+button:hover {
+    background: #405e99;
+}
+#result {
+    font-size: 22px;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 20px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Нийгмийн ухааны тест</h1>
+<p>Заавар: Асуулт бүрээс нэг зөв хариултыг сонгоно уу.</p>
+
+<div id="quiz"></div>
+
+<button onclick="checkAnswers()">Хариулт шалгах</button>
+<button onclick="location.reload()">Дахин эхлэх</button>
+
+<div id="result"></div>
+</div>
+
+<script>
+const questions = [
+{
+q: "1. Нийгэм гэж юу вэ?",
+a: ["Хүмүүсийн хамтын амьдрал, харилцааны тогтолцоо",
+"Зөвхөн нэг гэр бүл",
+"Зөвхөн төрийн байгууллага",
+"Байгалийн үзэгдэл"],
+correct: 0
+},
+{
+q: "2. Үндсэн хууль гэж юу вэ?",
+a: ["Сургуулийн дүрэм",
+"Улсын эрх зүйн дээд хүчин чадалтай хууль",
+"Байгууллагын журам",
+"Гэр бүлийн дүрэм"],
+correct: 1
+},
+{
+q: "3. Ардчилал гэж юу вэ?",
+a: ["Нэг хүний засаглал",
+"Ард түмний оролцоо, эрх мэдэлд тулгуурласан засаглал",
+"Цэргийн засаглал",
+"Хаант засаглал"],
+correct: 1
+},
+{
+q: "4. Иргэний үндсэн үүргийн нэг аль нь вэ?",
+a: ["Хууль биелүүлэхгүй байх",
+"Татвараас зайлсхийх",
+"Хуулийг сахин биелүүлэх",
+"Бусдын эрхийг зөрчих"],
+correct: 2
+},
+{
+q: "5. Хүний эрх гэж юу вэ?",
+a: ["Хүн бүрд төрөлхөөс заяасан үндсэн эрх, эрх чөлөө",
+"Зөвхөн баячуудын эрх",
+"Зөвхөн төрийн албан хаагчдын эрх",
+"Зөвхөн насанд хүрэгчдийн эрх"],
+correct: 0
+},
+{
+q: "6. Эдийн засаг юуг судалдаг вэ?",
+a: ["Ургамлын бүтэц",
+"Нөөцийг ашиглах, үйлдвэрлэх, хуваарилах, хэрэглэх үйл явц",
+"Цаг агаар",
+"Од эрхэс"],
+correct: 1
+},
+{
+q: "7. Сонгууль ямар ач холбогдолтой вэ?",
+a: ["Иргэдийн улс төрийн оролцоог хангах",
+"Хууль хүчингүй болгох",
+"Иргэдийн эрхийг хязгаарлах",
+"Татвар нэмэгдүүлэх"],
+correct: 0
+},
+{
+q: "8. Гэр бүлийн үндсэн үүргийн нэг юу вэ?",
+a: ["Хууль батлах",
+"Хүүхдийг хүмүүжүүлж, нийгэмшүүлэх",
+"Улс удирдах",
+"Сонгууль зохион байгуулах"],
+correct: 1
+},
+{
+q: "9. Соёл гэж юу вэ?",
+a: ["Зөвхөн хувцаслалт",
+"Хүмүүсийн бүтээсэн үнэт зүйл, мэдлэг, зан заншлын цогц",
+"Зөвхөн спорт",
+"Зөвхөн байгаль"],
+correct: 1
+},
+{
+q: "10. Төрийн үндсэн чиг үүргийн нэг аль нь вэ?",
+a: ["Иргэдийн эрх, эрх чөлөөг хамгаалах",
+"Зөвхөн худалдаа эрхлэх",
+"Зөвхөн сургууль байгуулах",
+"Зөвхөн үйлдвэр ажиллуулах"],
+correct: 0
+}
+];
+
+const quiz = document.getElementById("quiz");
+
+questions.forEach((item, index) => {
+    let html = `<div class="question">
+    <h3>${item.q}</h3>`;
+
+    item.a.forEach((answer, i) => {
+        html += `
+        <label class="option" id="q${index}a${i}">
+        <input type="radio" name="q${index}" value="${i}">
+        ${String.fromCharCode(65+i)}. ${answer}
+        </label>`;
+    });
+
+    html += `</div>`;
+    quiz.innerHTML += html;
+});
+
+function checkAnswers() {
+    let score = 0;
+
+    questions.forEach((item, index) => {
+        const selected = document.querySelector(
+            `input[name="q${index}"]:checked`
+        );
+
+        item.a.forEach((answer, i) => {
+            const label = document.getElementById(`q${index}a${i}`);
+            label.classList.remove("correct", "wrong");
+
+            if (i === item.correct) {
+                label.classList.add("correct");
+            }
+        });
+
+        if (selected) {
+            const value = Number(selected.value);
+
+            if (value === item.correct) {
+                score++;
+            } else {
+                document.getElementById(
+                    `q${index}a${value}`
+                ).classList.add("wrong");
+            }
+        }
+    });
+
+    document.getElementById("result").innerHTML =
+        "Таны оноо: " + score + " / " + questions.length;
+}
+</script>
+
+</body>
+</html>
